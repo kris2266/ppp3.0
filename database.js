@@ -97,6 +97,7 @@ async function init() {
       );
     }
   }
+   await pool.query("UPDATE users SET role = 'admin' WHERE email = 'admin@mail.ru'");
 }
 
 module.exports = { pool, init };
