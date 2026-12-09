@@ -1,6 +1,6 @@
 const express = require('express');
 const session = require('express-session');
-const MySQLStore = require('express-mysql-session')(session);
+const pgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const { pool, init } = require('./database');
@@ -11,17 +11,12 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const sessionStore = new MySQLStore({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'osago56',
-  createDatabaseTable: true
-});
-
 app.use(session({
-  store: sessionStore,
-  secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
+  store: new pgSession({
+    pool: pool,
+    tableName: 'session'
+  }),
+  secret: process.env.SESSION_SECRET || 'secret_key_123',
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 }
@@ -39,32 +34,24 @@ const publicUser = (u) => u && ({
   phone: u.phone, role: u.role, created_at: u.created_at
 });
 
-// ---------- AUTH ----------
-
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
-    if (!name || !email || !phone || !password) {
-      return res.status(400).json({ error: 'Заполните все поля: имя, телефон, почта, пароль' });
-    }
-    if (password.length < 6) {
-      return res.status(400).json({ error: 'Пароль должен быть не короче 6 символов' });
-    }
+    if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Заполните все поля' });
+    if (password.length < 6) return res.status(400).json({ error: 'Пароль от 6 символов' });
+    
     const normalizedEmail = String(email).toLowerCase().trim();
-    const [exists] = await pool.query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
-    if (exists.length) {
-      return res.status(409).json({ error: 'Пользователь с такой почтой уже существует' });
-    }
+    const exists = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
+    if (exists.rows.length) return res.status(409).json({ error: 'Пользователь уже существует' });
 
     const hash = bcrypt.hashSync(password, 10);
-    const [info] = await pool.query(
-      'INSERT INTO users (name, email, phone, password_hash) VALUES (?, ?, ?, ?)',
+    const info = await pool.query(
+      'INSERT INTO users (name, email, phone, password_hash) VALUES ($1, $2, $3, $4) RETURNING *',
       [name.trim(), normalizedEmail, phone.trim(), hash]
     );
 
-    req.session.userId = info.insertId;
-    const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [info.insertId]);
-    res.json({ user: publicUser(rows[0]) });
+    req.session.userId = info.rows[0].id;
+    res.json({ user: publicUser(info.rows[0]) });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
@@ -75,19 +62,14 @@ app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'Укажите почту и пароль' });
-
-    const [rows] = await pool.query(
-      'SELECT * FROM users WHERE email = ?',
-      [String(email).toLowerCase().trim()]
-    );
-    const user = rows[0];
-    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Неверная почта или пароль' });
-    }
+    
+    const result = await pool.query('SELECT * FROM users WHERE email = $1', [String(email).toLowerCase().trim()]);
+    const user = result.rows[0];
+    if (!user || !bcrypt.compareSync(password, user.password_hash)) return res.status(401).json({ error: 'Неверная почта или пароль' });
+    
     req.session.userId = user.id;
     res.json({ user: publicUser(user) });
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
@@ -99,15 +81,12 @@ app.post('/api/auth/logout', (req, res) => {
 app.get('/api/auth/me', async (req, res) => {
   try {
     if (!req.session.userId) return res.json({ user: null });
-    const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [req.session.userId]);
-    res.json({ user: publicUser(rows[0]) });
+    const result = await pool.query('SELECT * FROM users WHERE id = $1', [req.session.userId]);
+    res.json({ user: publicUser(result.rows[0]) });
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
-
-// ---------- REVIEWS ----------
 
 app.get('/api/reviews', async (req, res) => {
   try {
@@ -115,16 +94,13 @@ app.get('/api/reviews', async (req, res) => {
     let sql = 'SELECT id, user_id, name, text, rating, created_at FROM reviews';
     const params = [];
     if (mine === '1' && req.session.userId) {
-      sql += ' WHERE user_id = ?';
+      sql += ' WHERE user_id = $1';
       params.push(req.session.userId);
     }
-    sql += sort === 'asc' ? ' ORDER BY rating ASC'
-         : sort === 'desc' ? ' ORDER BY rating DESC'
-         : ' ORDER BY id ASC';
-    const [rows] = await pool.query(sql, params);
-    res.json(rows);
+    sql += sort === 'asc' ? ' ORDER BY rating ASC' : sort === 'desc' ? ' ORDER BY rating DESC' : ' ORDER BY id ASC';
+    const result = await pool.query(sql, params);
+    res.json(result.rows);
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
@@ -132,76 +108,59 @@ app.get('/api/reviews', async (req, res) => {
 app.post('/api/reviews', async (req, res) => {
   try {
     const { name, text, rating } = req.body;
-    if (!name || !text || !rating) {
-      return res.status(400).json({ error: 'Заполните имя, текст и оценку' });
-    }
-    if (String(text).trim().length < 10) {
-      return res.status(400).json({ error: 'Отзыв слишком короткий (мин. 10 символов)' });
-    }
+    if (!name || !text || !rating) return res.status(400).json({ error: 'Заполните поля' });
+    if (String(text).trim().length < 10) return res.status(400).json({ error: 'Мин. 10 символов' });
+    
     const r = Number(rating);
     if (r < 1 || r > 5) return res.status(400).json({ error: 'Оценка от 1 до 5' });
 
-    const [info] = await pool.query(
-      'INSERT INTO reviews (user_id, name, text, rating) VALUES (?, ?, ?, ?)',
+    const result = await pool.query(
+      'INSERT INTO reviews (user_id, name, text, rating) VALUES ($1, $2, $3, $4) RETURNING *',
       [req.session.userId || null, String(name).trim(), String(text).trim(), r]
     );
-    const [rows] = await pool.query('SELECT * FROM reviews WHERE id = ?', [info.insertId]);
-    res.json(rows[0]);
+    res.json(result.rows[0]);
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
 app.delete('/api/reviews/:id', requireAuth, async (req, res) => {
   try {
-    const [revRows] = await pool.query('SELECT * FROM reviews WHERE id = ?', [req.params.id]);
-    const review = revRows[0];
+    const rev = await pool.query('SELECT * FROM reviews WHERE id = $1', [req.params.id]);
+    const review = rev.rows[0];
     if (!review) return res.status(404).json({ error: 'Отзыв не найден' });
 
-    const [meRows] = await pool.query('SELECT role FROM users WHERE id = ?', [req.session.userId]);
-    const me = meRows[0];
-    if (review.user_id !== req.session.userId && me.role !== 'admin') {
-      return res.status(403).json({ error: 'Нет прав на удаление этого отзыва' });
+    const me = await pool.query('SELECT role FROM users WHERE id = $1', [req.session.userId]);
+    if (review.user_id !== req.session.userId && me.rows[0].role !== 'admin') {
+      return res.status(403).json({ error: 'Нет прав' });
     }
-    await pool.query('DELETE FROM reviews WHERE id = ?', [req.params.id]);
+    await pool.query('DELETE FROM reviews WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
-
-// ---------- SERVICES ----------
 
 app.get('/api/services', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM services WHERE is_active = 1 ORDER BY id');
-    res.json(rows);
+    const result = await pool.query('SELECT * FROM services WHERE is_active = 1 ORDER BY id');
+    res.json(result.rows);
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
-
-// ---------- APPLICATIONS ----------
 
 app.post('/api/applications', async (req, res) => {
   try {
     const { fio, service, phone, term, region } = req.body;
-    if (!fio || !service || !phone || !term || !region) {
-      return res.status(400).json({ error: 'Заполните все поля заявки' });
-    }
-    const [info] = await pool.query(
-      'INSERT INTO applications (user_id, fio, service, phone, term, region) VALUES (?, ?, ?, ?, ?, ?)',
-      [req.session.userId || null,
-       String(fio).trim(), String(service).trim(),
-       String(phone).trim(), String(term).trim(), String(region).trim()]
+    if (!fio || !service || !phone || !term || !region) return res.status(400).json({ error: 'Заполните поля' });
+    
+    const result = await pool.query(
+      'INSERT INTO applications (user_id, fio, service, phone, term, region) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+      [req.session.userId || null, String(fio).trim(), String(service).trim(), String(phone).trim(), String(term).trim(), String(region).trim()]
     );
-    const [rows] = await pool.query('SELECT * FROM applications WHERE id = ?', [info.insertId]);
-    res.json(rows[0]);
+    res.json(result.rows[0]);
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
@@ -209,29 +168,19 @@ app.post('/api/applications', async (req, res) => {
 app.get('/api/applications/my', requireAuth, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const [rows] = await pool.query(
-      'SELECT * FROM applications WHERE user_id = ? ORDER BY id DESC',
-      [req.session.userId]
-    );
-    res.json(rows);
+    const result = await pool.query('SELECT * FROM applications WHERE user_id = $1 ORDER BY id DESC', [req.session.userId]);
+    res.json(result.rows);
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
-// ---------- ADMIN ----------
-
 const requireAdmin = async (req, res, next) => {
   try {
-    const [rows] = await pool.query('SELECT role FROM users WHERE id = ?', [req.session.userId]);
-    const user = rows[0];
-    if (!user || user.role !== 'admin') {
-      return res.status(403).json({ error: 'Доступ только администратору' });
-    }
+    const result = await pool.query('SELECT role FROM users WHERE id = $1', [req.session.userId]);
+    if (!result.rows[0] || result.rows[0].role !== 'admin') return res.status(403).json({ error: 'Доступ только администратору' });
     next();
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 };
@@ -239,43 +188,28 @@ const requireAdmin = async (req, res, next) => {
 app.get('/api/admin/data', requireAuth, requireAdmin, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const [users] = await pool.query(
-      'SELECT id, name, email, phone, role, created_at FROM users ORDER BY id DESC'
-    );
-    const [applications] = await pool.query('SELECT * FROM applications ORDER BY id DESC');
-    res.json({ users, applications });
+    const users = await pool.query('SELECT id, name, email, phone, role, created_at FROM users ORDER BY id DESC');
+    const apps = await pool.query('SELECT * FROM applications ORDER BY id DESC');
+    res.json({ users: users.rows, applications: apps.rows });
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
 app.patch('/api/admin/applications/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
-    if (!['new', 'completed'].includes(req.body.status)) {
-      return res.status(400).json({ error: 'Недопустимый статус' });
-    }
-    const [result] = await pool.query(
-      'UPDATE applications SET status = ? WHERE id = ?',
-      [req.body.status, req.params.id]
-    );
-    if (!result.affectedRows) return res.status(404).json({ error: 'Заявка не найдена' });
+    if (!['new', 'completed'].includes(req.body.status)) return res.status(400).json({ error: 'Недопустимый статус' });
+    const result = await pool.query('UPDATE applications SET status = $1 WHERE id = $2', [req.body.status, req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Заявка не найдена' });
     res.json({ ok: true });
   } catch (e) {
-    console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
-// ---------- START ----------
-
-init()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`http://localhost:${PORT}`);
-    });
-  })
-  .catch((e) => {
-    console.error('Ошибка инициализации БД:', e);
-    process.exit(1);
-  });
+init().then(() => {
+  app.listen(PORT, () => console.log(`Server started on http://localhost:${PORT}`));
+}).catch(e => {
+  console.error('DB Error:', e);
+  process.exit(1);
+});

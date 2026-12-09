@@ -1,56 +1,50 @@
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '123456789',
-  database: process.env.DB_NAME || 'osago56',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  charset: 'utf8mb4'
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL && process.env.DATABASE_URL.includes('render.com') 
+    ? { rejectUnauthorized: false } 
+    : false
 });
 
 async function init() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
       email VARCHAR(255) NOT NULL UNIQUE,
       phone VARCHAR(50) NOT NULL,
       password_hash VARCHAR(255) NOT NULL,
       role VARCHAR(20) NOT NULL DEFAULT 'user',
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS reviews (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INT NULL,
       name VARCHAR(255) NOT NULL,
       text TEXT NOT NULL,
-      rating TINYINT NOT NULL,
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT chk_rating CHECK (rating BETWEEN 1 AND 5),
-      CONSTRAINT fk_reviews_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE SET NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
   `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS services (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       slug VARCHAR(100) NOT NULL UNIQUE,
       title VARCHAR(255) NOT NULL,
       description TEXT NOT NULL,
-      is_active TINYINT NOT NULL DEFAULT 1
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      is_active SMALLINT NOT NULL DEFAULT 1
+    );
   `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS applications (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INT NULL,
       fio VARCHAR(255) NOT NULL,
       service VARCHAR(255) NOT NULL,
@@ -58,13 +52,11 @@ async function init() {
       term VARCHAR(100) NOT NULL,
       region VARCHAR(255) NOT NULL,
       status VARCHAR(20) NOT NULL DEFAULT 'new',
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT fk_apps_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE SET NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
   `);
 
-  // Услуги
   const services = [
     ['osago', 'ОСАГО', 'Обязательное страхование автогражданской ответственности. Защита от ущерба при ДТП.'],
     ['kasko', 'КАСКО', 'Добровольное страхование автомобиля от угона, повреждения и тотальной гибели.'],
@@ -75,14 +67,13 @@ async function init() {
   ];
   for (const s of services) {
     await pool.query(
-      'INSERT IGNORE INTO services (slug, title, description) VALUES (?, ?, ?)',
+      'INSERT INTO services (slug, title, description) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING',
       s
     );
   }
 
-  // Стартовые отзывы
-  const [rows] = await pool.query('SELECT COUNT(*) AS c FROM reviews');
-  if (rows[0].c === 0) {
+  const res = await pool.query('SELECT COUNT(*) AS c FROM reviews');
+  if (parseInt(res.rows[0].c) === 0) {
     const reviews = [
       ['Анна М.', 'отличный сервис! быстро оформили полис осаго. менеджеры очень вежливые и профессиональные. рекомендую всем!', 5],
       ['Сергей К.', 'пользуюсь услугами уже третий год. всегда все четко и без задержек. цены адекватные, скидки приятные.', 5],
@@ -93,7 +84,7 @@ async function init() {
     ];
     for (const r of reviews) {
       await pool.query(
-        'INSERT INTO reviews (name, text, rating) VALUES (?, ?, ?)',
+        'INSERT INTO reviews (name, text, rating) VALUES ($1, $2, $3)',
         r
       );
     }
