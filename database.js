@@ -6,7 +6,7 @@ const pool = new Pool({
 });
 
 async function init() {
-    await pool.query(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS "session" (
       "sid" varchar NOT NULL COLLATE "default",
       "sess" json NOT NULL,
@@ -16,6 +16,7 @@ async function init() {
     ALTER TABLE "session" ADD CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE;
     CREATE INDEX "IDX_session_expire" ON "session" ("expire");
   `);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -73,6 +74,7 @@ async function init() {
     ['kbm', 'Восстановление КБМ', 'Поможем вернуть законную скидку за безаварийную езду в базе страховщиков.'],
     ['foreign', 'ОСАГО для иностранцев', 'Оформление полисов для транспортных средств, зарегистрированных за рубежом.']
   ];
+  
   for (const s of services) {
     await pool.query(
       'INSERT INTO services (slug, title, description) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING',
@@ -90,6 +92,7 @@ async function init() {
       ['Елена В.', 'средний сервис. ничего особенного, но и не плохо. полис получили вовремя.', 3],
       ['Дмитрий С.', 'помогли восстановить кбм в базе рса. долго мучился сам, а они решили за неделю. спасибо!', 4]
     ];
+    
     for (const r of reviews) {
       await pool.query(
         'INSERT INTO reviews (name, text, rating) VALUES ($1, $2, $3)',
@@ -97,7 +100,10 @@ async function init() {
       );
     }
   }
-   await pool.query("UPDATE users SET role = 'admin' WHERE email = 'admin@mail.ru'");
+
+  // Выдача прав администратора. 
+  // ВАЖНО: Если твоя почта не admin@mail.ru, замени её на ту, с которой ты регистрировалась!
+  await pool.query("UPDATE users SET role = 'admin' WHERE email = 'kristina.surikova.08@mail.ru'");
 }
 
 module.exports = { pool, init };
