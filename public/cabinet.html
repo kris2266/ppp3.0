@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОСАГО56</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jeju+Myeongjo&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="icon" type="image/svg+xml" href="doc/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="css/responsive.css?v=3">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" style="text-decoration:none;"><div class="logo">ОСАГО56.RU</div></a>
+  <nav class="auth-nav" id="auth-nav"></nav>
+</header>
+
+<main class="cabinet-page" id="cabinet-page">
+  <section class="cabinet-hero">
+    <div class="cabinet-avatar" id="cab-avatar">?</div>
+    <div>
+      <h1 id="cab-name">Загрузка…</h1>
+      <p id="cab-email"></p>
+      <p id="cab-phone"></p>
+    </div>
+  </section>
+<section class="cabinet-panel">
+  <h2>Мои заявки</h2>
+  <div id="my-applications"><div class="cabinet-empty">Загрузка…</div></div>
+</section>
+  <section class="cabinet-panel">
+    <h2>Мои отзывы</h2>
+    <div id="my-reviews"><div class="cabinet-empty">Загрузка…</div></div>
+  </section>
+
+  <section class="cabinet-panel">
+    <h2>Доступные услуги</h2>
+    <div id="services-list"><div class="cabinet-empty">Загрузка…</div></div>
+  </section>
+</main>
+<footer class="animated-footer">
+   
+    <div class="footer-waves">
+        <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25"></path>
+            <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5"></path>
+            <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z"></path>
+        </svg>
+    </div>
+
+    <div class="footer-particles" id="footer-particles"></div>
+
+    <div class="footer-content">
+     
+        <div class="footer-logo-container">
+            <div class="footer-logo">
+                ОСАГО<span class="logo-number">56</span>.RU
+            </div>
+            <div class="logo-sparkles">
+                <span class="sparkle">✦</span>
+                <span class="sparkle">✧</span>
+                <span class="sparkle">✦</span>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <div class="info-item">
+                <span class="info-icon"></span>
+                <span class="info-text">г. Оренбург, ул. Салмышская, д. 47</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon"></span>
+                <span class="info-text">Ежедневно с 09:00 до 20:00</span>
+            </div>
+        </div>
+
+       
+        <div class="footer-contacts">
+            <a href="tel:+73532424747" class="contact-link">
+                <span class="contact-icon"></span>
+                <span>+7 (3532) 42-47-47</span>
+            </a>
+            <a href="mailto:info@osago56.ru" class="contact-link">
+                <span class="contact-icon"></span>
+                <span>info@osago56.ru</span>
+            </a>
+        </div>
+    </div>
+
+ 
+</footer>
+<script src="js/api.js"></script>
+
+<script src="js/script.js"></script>
+<script src="js/balloons-effect.js"></script>
+<script>
+(async function () {
+  try {
+    const { user } = await window.OSAGO.me();
+    if (!user) { location.href = 'login.html'; return; }
+
+    document.getElementById('cab-avatar').textContent = user.name.trim().charAt(0).toUpperCase();
+    document.getElementById('cab-name').textContent = user.name;
+    document.getElementById('cab-email').textContent = '' + user.email;
+    document.getElementById('cab-phone').textContent = '' + user.phone;
+
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    // Мои отзывы
+    const reviews = await window.OSAGO.myReviews();
+    const box = document.getElementById('my-reviews');
+    if (!reviews.length) {
+      box.innerHTML = '<div class="cabinet-empty">Вы ещё не оставляли отзывов.</div>';
+    } else {
+      box.innerHTML = `
+        <table class="cabinet-table">
+          <thead><tr><th>Оценка</th><th>Текст</th><th></th></tr></thead>
+          <tbody>
+            ${reviews.map(r => `
+              <tr>
+                <td data-label="Оценка">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</td>
+                <td data-label="Текст">${esc(r.text)}</td>
+                <td data-label="Действие"><button class="review-del-btn" data-id="${r.id}">Удалить</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+      box.querySelectorAll('.review-del-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Удалить этот отзыв?')) return;
+          await window.OSAGO.deleteReview(btn.dataset.id);
+          btn.closest('tr').remove();
+        });
+      });
+    }
+// Мои заявки
+async function refreshApplications() {
+try {
+  const apps = await window.OSAGO.myApplications();
+  const appsBox = document.getElementById('my-applications');
+  if (!apps.length) {
+    appsBox.innerHTML = '<div class="cabinet-empty">Заявок пока нет.</div>';
+  } else {
+    appsBox.innerHTML = `
+      <table class="cabinet-table">
+        <thead><tr><th>Дата</th><th>Услуга</th><th>Телефон</th><th>Срок</th><th>Регион</th><th>Статус</th></tr></thead>
+        <tbody>
+          ${apps.map(a => `
+            <tr>
+              <td data-label="Дата">${new Date(a.created_at + 'Z').toLocaleDateString('ru-RU')}</td>
+              <td data-label="Услуга">${esc(a.service)}</td>
+              <td data-label="Телефон">${esc(a.phone)}</td>
+              <td data-label="Срок">${esc(a.term)}</td>
+              <td data-label="Регион">${esc(a.region)}</td>
+              <td data-label="Статус"><span class="app-status ${a.status === 'completed' ? 'done' : ''}">${a.status === 'completed' ? 'Отработана' : 'На рассмотрении'}</span></td>
+             
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+} catch (e) {
+  console.warn(e);
+}
+}
+await refreshApplications();
+setInterval(refreshApplications, 10000);
+window.addEventListener("focus", refreshApplications);
+    // Услуги
+    const services = await window.OSAGO.services();
+    const list = document.getElementById('services-list');
+    list.innerHTML = `
+      <table class="cabinet-table">
+        <thead><tr><th>Услуга</th><th>Описание</th></tr></thead>
+        <tbody>
+          ${services.map(s => `<tr><td data-label="Услуга"><b>${s.title}</b></td><td data-label="Описание">${s.description}</td></tr>`).join('')}
+        </tbody>
+      </table>`;
+  } catch (e) {
+    console.error(e);
+  }
+})();
+// Запуск шариков на блоке профиля
+const heroBox = document.querySelector('.cabinet-hero');
+if (heroBox && window.BalloonsEffect) {
+    new BalloonsEffect('.cabinet-hero', {
+        interval: 12000,
+        colors: ['#FF69B4', '#FF1493', '#9E2A58', '#D36797', '#FFC0CB', '#FFB6C1', '#FF85B3', '#FFA6C9', '#FF6EB4', '#FF4081']
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОСАГО56</title>
+    
+   
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jeju+Myeongjo&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css" integrity="sha384-X38yfunGUZ6YI7l2QND8xQKd1e0F8m6TgyC/T4Hj8VlPtGp1dKjY4N7JFoDJgx3" crossorigin="anonymous">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/grids-responsive-min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+<link rel="icon" type="image/svg+xml" href="doc/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="css/responsive.css?v=3">
+</head>
+    
+<body>
+
+<header class="site-header">
+    <div class="logo">ОСАГО56.RU</div>
+    <nav class="auth-nav" id="auth-nav"></nav>
+</header>
+    <div class="container">
+        <h2 class="section-title">наши предложения</h2>
+        <div class="search-container">
+    <input type="text" id="search-input" placeholder="поиск предложения">
+    <i class="search-icon">
+        <img class="pot" src="doc/lypa.svg">
+    </i>
+</div>
+
+        <div class="cards-grid">
+            
+            <div class="card-container page-1" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>ОСАГО</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>ОСАГО</h3>
+                        <p>Обязательное страхование автогражданской ответственности. Защита от ущерба при ДТП.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-container page-1" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>КАСКО</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>КАСКО</h3>
+                        <p>Добровольное страхование автомобиля от угона, повреждения и тотальной гибели.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-container page-1" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>ипотечное<br>страхование</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>Ипотечное страхование</h3>
+                        <p>Страхование жизни и имущества для получения выгодной ставки по ипотеке.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="card-container page-2" style="display: none;" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>страхование от<br>несчастных случаев</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>Страхование от НС</h3>
+                        <p>Финансовая защита вас и ваших близких при травмах и непредвиденных ситуациях.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-container page-2" style="display: none;" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>восстановление КБМ<br>в базе РСЯ</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>Восстановление КБМ</h3>
+                        <p>Поможем вернуть законную скидку за безаварийную езду в базе страховщиков.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-container page-2" style="display: none;" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>ОСАГО автомобилей<br>иностранных граждан</div>
+                    </div>
+                    <div class="card-back">
+                        <h3>ОСАГО для иностранцев</h3>
+                        <p>Оформление полисов для транспортных средств, зарегистрированных за рубежом.</p>
+                        <a href="application.html" class="btn-go pure-btn pure-btn-float" onclick="event.stopPropagation()">подробнее</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- пагинация -->
+        <div class="pagination">
+            <button class="page-btn active pure-btn" data-page="1" onclick="changePage(1)">1</button>
+<button class="page-btn pure-btn" data-page="2" onclick="changePage(2)">2</button>
+        </div>
+    </div>
+
+
+    <section class="why-osago-section">
+    <h2 class="why-title">зачем оформлять полис ОСАГО?</h2>
+    <div class="marquee-container">
+        <div class="marquee-content">
+       
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                </div>
+                <p>Управление автомобилем без действующего полиса ОСАГО является нарушением</p>
+            </div>
+
+            
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                    </svg>
+                </div>
+                <p>ОСАГО минимизирует риск длительных и дорогостоящих судебных разбирательств с пострадавшей стороной</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <p>В случае ДТП, где вы являетесь виновником, страховая компания возместит ущерб пострадавшей стороне</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                    </svg>
+                </div>
+                <p>Полис ОСАГО обеспечивает финансовую защиту и спокойствие на дороге</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                    </svg>
+                </div>
+                <p>Быстрое оформление и доступная стоимость полиса для всех категорий водителей</p>
+            </div>
+
+            <!-- прокрутка -->
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                </div>
+                <p>Управление автомобилем без действующего полиса ОСАГО является нарушением</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                    </svg>
+                </div>
+                <p>ОСАГО минимизирует риск длительных и дорогостоящих судебных разбирательств с пострадавшей стороной</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#9E2A58">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <p>В случае ДТП, где вы являетесь виновником, страховая компания возместит ущерб пострадавшей стороне</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <h2 class="stats-title">Нам доверяют</h2>
+    <div class="stats-container">
+        <div class="stat-item">
+            <div class="stat-number" data-target="15000">0</div>
+            <div class="stat-label">Довольных клиентов</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="98">0</div>
+            <div class="stat-label">Процентов рекомендаций</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="5">0</div>
+            <div class="stat-label">Лет успешной работы</div>
+        </div>
+    </div>
+</section>
+
+<section class="promo-section">
+    <div class="promo-text">
+        оставь отзыв и получи скидку на оформление остальных услуг!
+    </div>
+    <div class="promo-box">
+        <div class="promo-label">акция действует до 28 декабря</div>
+        <div class="timer" id="countdown-timer">
+            <span class="timer-unit" id="days">00</span><span class="timer-separator">:</span>
+            <span class="timer-unit" id="hours">00</span><span class="timer-separator">:</span>
+            <span class="timer-unit" id="minutes">00</span><span class="timer-separator">:</span>
+            <span class="timer-unit" id="seconds">00</span>
+        </div>
+    </div>
+</section>
+    
+
+<section class="reviews-section">
+    <h2 class="reviews-title">отзывы</h2>
+    
+    <div class="filter-container">
+        <button class="filter-btn" onclick="toggleFilter()">
+            фильтрация <span id="filter-icon"></span>
+        </button>
+        <div class="filter-options" id="filter-options" style="display: none;">
+            <button class="filter-option pure-btn" onclick="filterReviews('default')">по умолчанию</button>
+<button class="filter-option pure-btn" onclick="filterReviews('asc')">по возрастанию звезд</button>
+<button class="filter-option pure-btn" onclick="filterReviews('desc')">по убыванию звезд</button>
+        </div>
+    </div>
+
+    <div class="reviews-grid" id="reviews-grid">
+        
+      
+    </div>
+    
+        <div class="reviews-pagination" id="reviews-pagination"></div>
+
+    <div class="add-review-section">
+        <h3 class="add-review-title">добавить отзыв</h3>
+        <div class="add-review-container">
+            <div class="review-form">
+                <input type="text" id="review-name" placeholder="введите имя" class="review-input">
+    <textarea id="review-text" placeholder="введите текст отзыва" class="review-textarea" rows="4"></textarea>
+                <div class="star-rating" id="star-rating">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+                <button class="submit-btn pure-btn pure-btn-pulse" onclick="addReview()">отправить</button>
+            </div>
+            <div class="review-logo">
+            <img src="doc/logo.svg">
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+<div id="inactivity-modal" class="inactivity-modal">
+    <div class="inactivity-overlay"></div>
+    <div class="inactivity-content">
+        <div class="inactivity-icon">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="#9E2A58">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                <circle cx="12" cy="12" r="3">
+                    <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+        </div>
+        <h3 class="inactivity-title">Вы здесь?</h3>
+        <p class="inactivity-text">Мы заметили, что вы давно не проявляли активность на сайте. Продолжить?</p>
+        <div class="inactivity-buttons">
+            <button class="inactivity-btn yes-btn" onclick="confirmActivity()">Да, я здесь</button>
+            <button class="inactivity-btn no-btn" onclick="declineActivity()">Нет, уйти</button>
+        </div>
+        <div class="inactivity-timer">
+            <span>Осталось времени: </span>
+            <span id="countdown">10</span> сек
+        </div>
+    </div>
+</div>
+
+<section class="map-section">
+    <h2 class="map-title">Где нас найти?</h2>
+    <div class="map-container">
+        <iframe 
+            src="https://yandex.ru/map-widget/v1/?text=Оренбург,+Салмышская+47" 
+            width="100%" 
+            height="500" 
+            frameborder="0" 
+            allowfullscreen="true">
+        </iframe>
+    </div>
+    <div class="map-address">
+        <div class="address-item">
+            
+            <span class="address-text">г. Оренбург, ул. Салмышская, д. 47</span>
+        </div>
+        <div class="address-item">
+            
+            <span class="address-text">Ежедневно с 09:00 до 20:00</span>
+        </div>
+    </div>
+</section>
+<footer class="animated-footer">
+   
+    <div class="footer-waves">
+        <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25"></path>
+            <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5"></path>
+            <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z"></path>
+        </svg>
+    </div>
+
+    <div class="footer-particles" id="footer-particles"></div>
+
+    <div class="footer-content">
+     
+        <div class="footer-logo-container">
+            <div class="footer-logo">
+                ОСАГО<span class="logo-number">56</span>.RU
+            </div>
+            <div class="logo-sparkles">
+                <span class="sparkle">✦</span>
+                <span class="sparkle">✧</span>
+                <span class="sparkle">✦</span>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <div class="info-item">
+                <span class="info-icon"></span>
+                <span class="info-text">г. Оренбург, ул. Салмышская, д. 47</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon"></span>
+                <span class="info-text">Ежедневно с 09:00 до 20:00</span>
+            </div>
+        </div>
+
+       
+        <div class="footer-contacts">
+            <a href="tel:+73532424747" class="contact-link">
+                <span class="contact-icon"></span>
+                <span>+7 (3532) 42-47-47</span>
+            </a>
+            <a href="mailto:info@osago56.ru" class="contact-link">
+                <span class="contact-icon"></span>
+                <span>info@osago56.ru</span>
+            </a>
+        </div>
+    </div>
+
+ 
+</footer>
+<script src="js/api.js"></script>
+
+    <script src="js/script.js"></script>
+    <script src="js/balloons-effect.js"></script>
+</body>
+</html>

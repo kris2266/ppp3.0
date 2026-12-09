@@ -1,0 +1,186 @@
+.admin-page {
+    width: min(1200px, 100%);
+    margin: 32px auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+    color: #6b0a2e;
+    font-family: Montserrat, Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.admin-page *,
+.admin-page *::before,
+.admin-page *::after {
+    box-sizing: border-box;
+}
+
+.admin-page h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    margin-bottom: 20px;
+}
+
+.admin-stats,
+.admin-apps {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.admin-stats > div,
+.admin-app {
+    background: #fff5f8;
+    border: 1px solid #e8a8c0;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.admin-stats strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 8px;
+}
+
+.admin-user {
+    border-top: 1px solid #dca2b8;
+    padding: 18px 0;
+}
+
+.admin-user p,
+.admin-app p {
+    margin: 8px 0;
+}
+
+.admin-controls,
+.admin-app-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.admin-controls input,
+.admin-controls select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #9e2a58;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+    color: #6b0a2e;
+}
+
+.admin-controls input {
+    flex: 1 1 240px;
+}
+
+.admin-button {
+    background: #9e2a58;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font: inherit;
+    max-width: 100%;
+    white-space: normal;
+    transition: background 0.2s;
+}
+
+.admin-button:hover {
+    background: #7d1b43;
+}
+
+.admin-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-phone {
+    color: #8b1a4a;
+    text-decoration: underline;
+}
+
+.app-status {
+    display: inline-block;
+    background: #dca2b8;
+    color: #8f415f;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.app-status.done {
+    background: #b15176;
+    color: #dca2b8;
+}
+
+#admin-message {
+    margin: 15px 0;
+    font-weight: 500;
+}
+
+#admin-content[hidden] {
+    display: none !important;
+}
+
+/* Адаптивность */
+
+@media (max-width: 768px) {
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-page {
+        padding: 0 12px;
+        margin: 20px auto;
+    }
+
+    .admin-controls > * {
+        width: 100%;
+        flex: auto !important;
+    }
+
+    .admin-page .cabinet-panel {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .admin-button {
+        width: 100%;
+    }
+
+    .admin-apps,
+    .admin-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-app-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-page h1 {
+        font-size: 24px;
+    }
+}
+/* Логотип в шапке — без подчёркивания */
+.site-header .logo {
+    text-decoration: none;
+}
+
+/* Прозрачный фон для админ-контента, чтобы был виден глобальный фон */
+.admin-page {
+    background: transparent;
+}
+
+/* Подвал на всю ширину, как на остальных страницах */
+.animated-footer {
+    width: 100%;
+}

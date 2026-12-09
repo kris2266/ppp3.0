@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Регистрация</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jeju+Myeongjo&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="icon" type="image/svg+xml" href="doc/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="css/responsive.css?v=3">
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" style="text-decoration:none;"><div class="logo">ОСАГО56.RU</div></a>
+  <nav class="auth-nav" id="auth-nav"></nav>
+</header>
+
+<main class="auth-page">
+  <div class="auth-card">
+    <h1>Регистрация</h1>
+    <p class="auth-sub">Создайте аккаунт, чтобы управлять услугами и отзывами</p>
+    <form class="auth-form" id="register-form">
+      <label>Имя</label>
+      <input class="auth-input" id="name" type="text" required autocomplete="name">
+      <label>Номер телефона</label>
+      <input class="auth-input" id="phone" type="tel" required autocomplete="tel" placeholder="+7 (___) ___-__-__">
+      <label>Почта</label>
+      <input class="auth-input" id="email" type="email" required autocomplete="email">
+      <label>Пароль</label>
+      <input class="auth-input" id="password" type="password" required autocomplete="new-password" placeholder="Минимум 6 символов">
+      <div class="auth-error" id="auth-error"></div>
+      <button class="auth-submit" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="auth-switch">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+  </div>
+</main>
+<script src="js/script.js"></script>
+<script src="js/api.js"></script>
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('auth-error');
+  const btn = e.target.querySelector('.auth-submit');
+  err.textContent = ''; btn.disabled = true;
+  try {
+    await window.OSAGO.register({
+      name:     document.getElementById('name').value,
+      phone:    document.getElementById('phone').value,
+      email:    document.getElementById('email').value,
+      password: document.getElementById('password').value
+    });
+    location.href = 'cabinet.html';
+  } catch (ex) { err.textContent = ex.message; }
+  finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>

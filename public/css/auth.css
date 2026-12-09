@@ -1,0 +1,178 @@
+.site-header {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.site-header .logo { padding: 0; }
+
+.auth-nav { display: flex; gap: 10px; align-items: center; }
+.nav-btn {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  padding: 9px 20px;
+  border-radius: 25px;
+  text-decoration: none;
+  border: 2px solid #9E2A58;
+  transition: all .25s;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+}
+.nav-btn-outline { color: #9E2A58; }
+.nav-btn-outline:hover { background: rgba(158,42,88,.1); }
+.nav-btn-solid {
+  color: #FFC0CB;
+  background: linear-gradient(135deg,#9E2A58,#D36797);
+  box-shadow: 0 4px 12px rgba(158,42,88,.3);
+}
+.nav-btn-solid:hover { transform: translateY(-2px); }
+.nav-btn-user { color: #9E2A58; background: rgba(255,255,255,.6); }
+
+/* ---- auth pages ---- */
+.auth-page {
+  min-height: 70vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px; box-sizing: border-box;
+}
+.auth-card {
+  width: 100%; max-width: 440px;
+  background: linear-gradient(135deg,#fff0f5,#ffe4ed,#ffd6e8);
+  border-radius: 20px; padding: 36px 34px;
+  box-shadow: 0 20px 60px rgba(158,42,88,.3);
+  border: 3px solid #9E2A58;
+  font-family: 'Montserrat', sans-serif;
+}
+.auth-card h1 {
+  font-family: 'Jeju Myeongjo', serif;
+  color: #9E2A58; font-size: 30px; font-weight: normal;
+  text-align: center; margin: 0 0 8px;
+}
+.auth-card .auth-sub { text-align: center; color:#6B0A2E; font-size: 14px; margin: 0 0 24px; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form label { font-size: 13px; color: #9E2A58; font-weight: 500; margin-bottom: -8px; }
+.auth-input {
+  padding: 13px 15px; border: 2px solid #D36797; border-radius: 10px;
+  font-family: 'Montserrat', sans-serif; font-size: 15px;
+  background: rgba(255,200,222,.8); color:#6B0A2E; outline: none;
+}
+.auth-input:focus { border-color:#9E2A58; background: rgba(255,255,255,.8); }
+.auth-submit {
+  margin-top: 8px; padding: 13px; border: none; border-radius: 25px;
+  background: linear-gradient(135deg,#9E2A58,#D36797);
+  color:#fff; font-family:'Montserrat',sans-serif; font-size: 16px; cursor: pointer;
+}
+.auth-submit:disabled { opacity: .6; cursor: wait; }
+.auth-error { color:#b00020; font-size: 13px; text-align:center; min-height: 16px; }
+.auth-switch { text-align:center; font-size: 14px; color:#6B0A2E; margin-top: 16px; }
+.auth-switch a { color:#9E2A58; font-weight: 600; text-decoration: none; }
+
+/* ---- cabinet ---- */
+.cabinet-page { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+.cabinet-hero {
+    position: relative;
+    background: linear-gradient(135deg, #6B0A2E 0%, #8B1A4A 100%);
+    border-radius: 15px;
+    padding: 30px 40px;
+    max-width: 1000px;
+    margin: 0 auto 26px;
+    overflow: hidden;
+    color: #FFC0CB;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border: 4px dashed #FFC0CB;
+}
+
+.cabinet-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, 
+        rgb(255, 0, 174),
+        rgb(255, 0, 242),
+        rgb(255, 0, 76),
+        rgba(255, 59, 124, 0.692),
+        rgba(255, 127, 178, 0.783),
+        rgba(255, 100, 203, 0.775),
+        rgba(255, 124, 170, 0.826));
+    background-size: 400% 400%;
+    animation: rainbowShift 8s ease infinite;
+    z-index: 0;
+}
+
+/* Чтобы аватар и текст были ПОВЕРХ анимации */
+.cabinet-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.cabinet-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #9E2A58;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jeju Myeongjo', serif;
+    font-size: 36px;
+    flex-shrink: 0;
+}
+
+.cabinet-hero h1 {
+    font-family: 'Jeju Myeongjo', serif;
+    font-weight: normal;
+    margin: 0 0 6px;
+    font-size: 28px;
+}
+
+.cabinet-hero p {
+    margin: 2px 0;
+    font-size: 15px;
+    font-family: 'Montserrat', sans-serif;
+}
+@keyframes cabShift { 0%{background-position:0 50%} 50%{background-position:100% 50%} 100%{background-position:0 50%} }
+.cabinet-hero > * { position: relative; }
+.cabinet-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(255,255,255,.9); color:#9E2A58;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Jeju Myeongjo',serif; font-size: 32px; flex-shrink: 0;
+}
+.cabinet-hero h1 { font-family:'Jeju Myeongjo',serif; font-weight:normal; margin:0 0 4px; font-size: 26px; }
+.cabinet-hero p { margin: 2px 0; font-size: 14px; }
+
+.cabinet-panel {
+  background: rgba(255,255,255,.45); border: 2px solid #9E2A58;
+  border-radius: 16px; padding: 22px 26px; margin-bottom: 22px;
+}
+.cabinet-panel h2 {
+  font-family: 'Jeju Myeongjo',serif; color:#9E2A58;
+  font-size: 24px; font-weight: normal; margin: 0 0 16px;
+}
+.cabinet-table { width:100%; border-collapse: collapse; font-family:'Montserrat',sans-serif; }
+.cabinet-table th {
+  text-align:left; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .05em; color:#9E2A58; padding: 8px 10px;
+  border-bottom: 2px solid #9E2A58;
+}
+.cabinet-table td {
+  padding: 10px; font-size: 14px; color:#6B0A2E;
+  border-bottom: 1px solid rgba(158,42,88,.2); vertical-align: top;
+}
+.review-del-btn {
+  background: transparent; border: 2px solid #9E2A58; color:#9E2A58;
+  border-radius: 15px; padding: 4px 10px; font-size: 12px; cursor:pointer;
+}
+.review-del-btn:hover { background:#9E2A58; color:#FFC0CB; }
+.cabinet-empty { text-align:center; color:#6B0A2E; opacity:.8; padding: 18px; }
